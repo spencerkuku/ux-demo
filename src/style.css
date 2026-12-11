@@ -12,7 +12,7 @@
   --lime: #b4f03c;
   --dark: #2a2b2d;
   --radius: 14px;
-  --tab-h: 76px;
+  --tab-h: calc(76px + env(safe-area-inset-bottom, 0px));
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -28,6 +28,7 @@ button[disabled] { opacity: .3; cursor: default; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #4c8dff; outline-offset: 2px; }
 svg { width: 24px; height: 24px; flex: none; }
 
+#root { display: contents; }
 .app { position: relative; width: 100%; max-width: 430px; height: 100dvh; background: #fff; overflow: hidden; }
 .disclaimer { display: none; }
 @media (min-width: 500px) and (min-height: 700px) {
@@ -81,7 +82,7 @@ svg { width: 24px; height: 24px; flex: none; }
 .crowd-bar i { display: block; height: 100%; border-radius: 99px; }
 
 /* ---------- tab bar ---------- */
-.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tab-h); background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -2px 10px rgba(0, 0, 0, .12); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 5; padding-bottom: 6px; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tab-h); background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -2px 10px rgba(0, 0, 0, .12); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 5; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--ink); height: 100%; justify-content: center; }
 .tab svg { width: 28px; height: 28px; }
 .tab.on { color: var(--red); }

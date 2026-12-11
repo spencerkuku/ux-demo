@@ -6,7 +6,7 @@
 
 ## 怎麼開
 
-專案用 [Vite](https://vite.dev/) 建置（原生 JavaScript，沒有框架），需要 Node.js 20.19 以上。
+專案是 [Vite](https://vite.dev/) + [React](https://react.dev/)，並做成 PWA。需要 Node.js 20.19 以上。
 
 ```
 npm install
@@ -19,6 +19,15 @@ npm run dev
 - `npm run preview`：在本機預覽 build 出來的結果
 
 手機上是全螢幕，電腦上會顯示成手機外框。操作紀錄存在瀏覽器的 localStorage，「健康」頁最下方可以「重設示範資料」。
+
+### 安裝成 App（PWA）
+
+原型可以加到手機主畫面，之後像 App 一樣全螢幕開啟，沒有網路也能用（開過一次之後）。
+
+- iPhone（Safari）：分享 → 加入主畫面
+- Android（Chrome）：選單 → 安裝應用程式／加到主畫面
+
+需要透過 HTTPS 網址（例如 GitHub Pages）或 `localhost` 開啟才能安裝。離線功能只在 `npm run build` 的版本啟用，`npm run dev` 時不快取。改版後若要讓已安裝的裝置清掉舊快取，把 `public/sw.js` 裡的 `CACHE` 名稱換一個。
 
 ### 部署到 GitHub Pages
 
@@ -50,7 +59,14 @@ npm run dev
 
 ## 檔案
 
-- `index.html`：頁面外殼
-- `src/main.js`：示範資料、狀態與所有畫面
+- `index.html`：頁面外殼與 PWA 的 meta 設定
+- `src/main.jsx`：進入點，註冊 service worker
+- `src/App.jsx`：外殼、底部導覽列，決定顯示哪個畫面
+- `src/store.js`：狀態、所有動作與計算（存在 localStorage）
+- `src/data.js`：示範資料（動作、分店、課表）
+- `src/screens/`：首頁、課表、據點、健康
+- `src/views/Workout.jsx`：訓練中、訓練摘要、單次明細
+- `src/sheets/Sheets.jsx`：掃描、動作庫、分店列表
+- `src/components/ui.jsx`：圖示、折線圖等共用元件
 - `src/style.css`：樣式
-- `vite.config.js`：Vite 設定（`base: './'`，方便放在子路徑）
+- `public/`：`manifest.webmanifest`、`sw.js`、App 圖示
