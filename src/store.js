@@ -51,8 +51,8 @@ const UI = {
   tab: 'home', view: null, sheet: null, scanMode: 'entry',
   classType: '有氧', day: 0, week: 0, classGym: null, onlyMine: false,
   gymArea: '全部', gymSel: null, gymKind: '全部', gymPark: '不限', gymSort: 'dist',
-  hTab: 'overview', hPer: 'w', hOff: 0, detailId: null, progEx: 'bench', summary: null, allHist: false,
-  toast: null, scrollTo: null, reveal: null,
+  hTab: 'log', detailId: null, progEx: 'bench', summary: null, allHist: false,
+  toast: null, reveal: null,
 };
 
 let version = 0;
@@ -98,14 +98,17 @@ export function lastEntry(exId) {
   return null;
 }
 export const best = (exId) => Math.max(0, ...S.history.flatMap((w) => w.entries.filter((e) => e.ex === exId).flatMap((e) => e.sets.map((s) => s.w))));
+/** 一個動作的所有組寫成一行，例如「60 kg × 8 下 × 4 組」。 */
+export function setsText(sets) {
+  const same = sets.every((s) => s.w === sets[0].w);
+  if (same && sets.every((s) => s.r === sets[0].r)) return `${fmtW(sets[0].w)} kg × ${sets[0].r} 下 × ${sets.length} 組`;
+  return same
+    ? `${fmtW(sets[0].w)} kg × ${sets.map((s) => s.r).join('、')}`
+    : sets.map((s) => `${fmtW(s.w)} kg×${s.r}`).join('、');
+}
 export function lastText(exId) {
   const l = lastEntry(exId);
-  if (!l) return null;
-  const same = l.sets.every((s) => s.w === l.sets[0].w);
-  if (same && l.sets.every((s) => s.r === l.sets[0].r)) return `${fmtW(l.sets[0].w)} kg × ${l.sets[0].r} 下 × ${l.sets.length} 組`;
-  return same
-    ? `${fmtW(l.sets[0].w)} kg × ${l.sets.map((s) => s.r).join('、')}`
-    : l.sets.map((s) => `${fmtW(s.w)}×${s.r}`).join('、');
+  return l ? setsText(l.sets) : null;
 }
 export function weekStart() { const d = today0(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
 const minsOf = (w) => Math.max(1, Math.round((w.end - w.start) / 60000));
@@ -134,14 +137,6 @@ export function nextBooked() {
 export function hasMine(o, gymId) {
   const p = `${iso(new Date(today0().getTime() + o * DAY))}|${gymId}|`;
   return Object.keys(S.booked).some((k) => k.startsWith(p));
-}
-export function hRange() {
-  const d = today0(), o = UI.hOff;
-  let a, b, goal;
-  if (UI.hPer === 'w') { a = new Date(weekStart() + o * 7 * DAY); b = new Date(a.getTime() + 7 * DAY); goal = [150, 3]; }
-  else if (UI.hPer === 'm') { a = new Date(d.getFullYear(), d.getMonth() + o, 1); b = new Date(d.getFullYear(), d.getMonth() + o + 1, 1); goal = [600, 12]; }
-  else { a = new Date(d.getFullYear() + o, 0, 1); b = new Date(d.getFullYear() + o + 1, 0, 1); goal = [7800, 150]; }
-  return { a: a.getTime(), b: b.getTime(), goal };
 }
 export function gymList() {
   return GYMS.filter((g) => (UI.gymArea === '全部' || g.area === UI.gymArea) && (UI.gymKind === '全部' || g.kind === UI.gymKind)
@@ -260,15 +255,12 @@ const raw = {
   removeSet(i) { const e = S.active.entries[i]; if (e.sets.length > 1 && !e.sets[e.sets.length - 1].done) e.sets.pop(); else return false; return undefined; },
   skipRest() { S.active.restUntil = 0; },
   restOver() { if (S.active) S.active.restUntil = 0; toast('休息結束，開始下一組'); },
-  seeProgress(id) { UI.progEx = id; UI.view = null; UI.tab = 'health'; UI.hTab = 'train'; },
-  toTraining(scrollTo) { UI.tab = 'health'; UI.view = null; UI.hTab = 'train'; UI.scrollTo = scrollTo || null; },
+  seeProgress(id) { UI.progEx = id; UI.view = null; UI.tab = 'health'; UI.hTab = 'prog'; },
+  toTraining() { UI.tab = 'health'; UI.view = null; UI.hTab = 'log'; },
   hTab(t) { UI.hTab = t; },
-  scrolled() { UI.scrollTo = null; return false; },
   progEx(id) { UI.progEx = id; },
   detail(id) { UI.detailId = id; UI.view = 'detail'; },
   allHist() { UI.allHist = !UI.allHist; },
-  hPer(p) { UI.hPer = p; UI.hOff = 0; },
-  hOff(d) { UI.hOff = Math.min(0, UI.hOff + d); },
   day(o) { UI.day = o; },
   week(d) { UI.week = Math.max(-1, Math.min(3, UI.week + d)); UI.day = UI.week === 0 ? 0 : -((today0().getDay() + 6) % 7) + UI.week * 7; },
   onlyMine() { UI.onlyMine = !UI.onlyMine; },
