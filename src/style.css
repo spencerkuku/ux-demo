@@ -178,22 +178,26 @@ svg { width: 24px; height: 24px; flex: none; }
 
 /* ---------- 據點 ---------- */
 .g-map { position: absolute; inset: 0; background: #f5f0df; overflow: hidden; }
-.g-shape { position: absolute; background: #fff; }
-.g-shape.s1 { width: 62%; aspect-ratio: 1; border-radius: 50%; left: 28%; top: 2%; background: #f3f3f3; border: 1px solid #ddd; }
-.g-shape.s2 { left: 5%; right: 0; top: 34%; height: 30%; transform: skewY(-3deg); }
-.g-shape.s3 { left: 0; right: 0; top: 60%; bottom: 0; background: #f1f1f3; border-top: 1px solid #ddd; }
-.g-ctl { position: absolute; top: 22px; left: 16px; right: 16px; display: flex; gap: 12px; align-items: center; }
+.g-leaflet { position: absolute; inset: 0; z-index: 0; background: #e8e6df; font: inherit; }
+.g-me { width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26, 115, 232, .22), 0 1px 4px rgba(0, 0, 0, .3); }
+.g-ctl { position: absolute; z-index: 1; top: 22px; left: 16px; right: 16px; display: flex; gap: 12px; align-items: center; }
 .g-bar { flex: 1; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .18); display: grid; grid-template-columns: 2fr 3fr; }
 .g-bar label + label { border-left: 1.5px solid #c8c8cc; }
 .g-bar select, .g-pills select { width: 100%; min-height: 48px; padding: 0 30px 0 18px; font-size: 16px; color: #555; appearance: none; -webkit-appearance: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%231c1c1e'/%3E%3C/svg%3E") right 12px center / 10px no-repeat; }
 .g-round { width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .18); display: grid; place-items: center; flex: none; }
-.g-pills { position: absolute; top: 88px; left: 16px; display: flex; gap: 12px; }
+.g-pills { position: absolute; z-index: 1; top: 88px; left: 16px; display: flex; gap: 12px; }
 .g-pills label { background: #fff; border-radius: 99px; box-shadow: 0 1px 6px rgba(0, 0, 0, .18); }
 .g-pills select { min-height: 40px; font-size: 14px; }
-.g-pin { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; background: #1c1c1e; color: #fff; font-family: Georgia, serif; font-weight: 900; font-size: 9px; line-height: 1.1; display: grid; place-items: center; text-align: center; box-shadow: 0 0 0 4px rgba(0, 0, 0, .08); }
-.g-loc { position: absolute; right: 16px; bottom: 268px; }
-.g-card { position: absolute; left: 14px; right: 14px; bottom: 14px; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); padding: 14px; display: flex; gap: 12px; }
+.g-pin { position: relative; width: 44px; height: 44px; border-radius: 50%; background: #1c1c1e; color: #fff; font-family: Georgia, serif; font-weight: 900; font-size: 13px; display: grid; place-items: center; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); cursor: pointer; }
+.g-pin.on { background: var(--red); transform: scale(1.18); }
+.g-pin i { position: absolute; right: -3px; top: -3px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; }
+.g-bottom { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.g-bottom > * { pointer-events: auto; }
+.g-tools { display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.g-tools > * { pointer-events: auto; }
+.g-attr { font-size: 11px; color: #333; background: rgba(255, 255, 255, .85); padding: 2px 6px; border-radius: 4px; text-decoration: none; }
+.g-card { background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); padding: 14px; display: flex; gap: 12px; }
 .g-photo { width: 96px; height: 96px; flex: none; background: linear-gradient(135deg, #5a6a66, #2e3a3a); color: #cfd8d6; font-size: 11px; display: grid; place-items: center; }
 .g-name { font-size: 18px; }
 .g-elite { background: #000; color: #fff; font-family: Georgia, serif; font-size: 8px; font-weight: 900; text-align: center; padding: 2px 6px; line-height: 1.2; flex: none; }
