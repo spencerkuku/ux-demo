@@ -6,7 +6,7 @@
 
 ## 怎麼開
 
-專案用 [Vite](https://vite.dev/) 建置（原生 JavaScript，沒有框架），需要 Node.js 20.19 以上。
+專案是 [Vite](https://vite.dev/) + [React](https://react.dev/)，並做成 PWA。需要 Node.js 20.19 以上。
 
 ```
 npm install
@@ -20,19 +20,32 @@ npm run dev
 
 手機上是全螢幕，電腦上會顯示成手機外框。操作紀錄存在瀏覽器的 localStorage，「健康」頁最下方可以「重設示範資料」。
 
+### 安裝成 App（PWA）
+
+原型可以加到手機主畫面，之後像 App 一樣全螢幕開啟，沒有網路也能用（開過一次之後）。
+
+- iPhone（Safari）：分享 → 加入主畫面
+- Android（Chrome）：選單 → 安裝應用程式／加到主畫面
+
+需要透過 HTTPS 網址（例如 GitHub Pages）或 `localhost` 開啟才能安裝。離線功能只在 `npm run build` 的版本啟用，`npm run dev` 時不快取。改版後若要讓已安裝的裝置清掉舊快取，把 `public/sw.js` 裡的 `CACHE` 名稱換一個。
+
 ### 部署到 GitHub Pages
 
 `.github/workflows/deploy.yml` 會在每次推到 `main` 時 build 並部署。第一次需要 repo 擁有者到 Settings → Pages，把 Source 設成「GitHub Actions」；設定前這個 workflow 的 deploy 步驟會失敗。
 
 ## 使用者測試可以走的任務
 
+對應「操作腳本」的五個任務。主角是人物誌的阿凱，常去雲林斗六店，上次臥推是 60 kg × 8 下 × 4 組。
+
 | # | 任務 | 操作 |
 |---|------|------|
-| 1 | 入場並開始訓練 | 掃描 → 入場條碼 → 模擬入場刷卡（自動開始計時） |
-| 2 | 用器材 QR 帶出動作 | 訓練畫面 → 掃器材 QR → 點一台器材（自動列出上次的每一組重量與次數） |
-| 3 | 記錄一組 | 需要時直接點「公斤」或「次數」改數字 → 點該列的 ✓（沿用上次數值時只要點一下）；「＋ 新增一組」可以加組 |
-| 4 | 結束訓練 | 結束訓練，或 掃描 → 模擬離場刷卡 → 看訓練摘要與新紀錄 |
-| 5 | 回看進步 | 健康 → 動作進步曲線、近 7 天訓練量、InBody × 訓練量、訓練紀錄 |
+| 1 | 開始一次訓練 | 導覽列中央「掃描」→ 模擬入場刷卡 → 顯示「入場成功・今日訓練已開始」→ 開始記錄 |
+| 2 | 選擇動作並查看上次紀錄 | ＋ 新增動作 → 掃描器材 QR Code → 臥推架 → 帶出「槓鈴臥推」與上次紀錄 |
+| 3 | 記錄一組訓練 | 點第 1 組的「公斤」把 60 改成 62.5（次數已帶入 8）→ 點該列的 ✓ → 自動 90 秒休息倒數，超過歷史最高時組數會標成金色並提示「新紀錄」；「＋ 新增一組」可以加組 |
+| 4 | 結束訓練 | 掃描 → 模擬離場刷卡，或點上方「結束訓練」→ 今日摘要（時長、動作數、訓練量） |
+| 5 | 查看進步並對照 InBody | 健康 →「訓練」分頁 → 點「槓鈴臥推」看重量曲線，下方對照 InBody |
+
+行動腳本第 5 步的「搜尋啞鈴飛鳥」：＋ 新增動作 → 在搜尋框輸入。
 
 ## 和現有 App 的關係
 
@@ -52,7 +65,14 @@ npm run dev
 
 ## 檔案
 
-- `index.html`：頁面外殼
-- `src/main.js`：示範資料、狀態與所有畫面
+- `index.html`：頁面外殼與 PWA 的 meta 設定
+- `src/main.jsx`：進入點，註冊 service worker
+- `src/App.jsx`：外殼、底部導覽列，決定顯示哪個畫面
+- `src/store.js`：狀態、所有動作與計算（存在 localStorage）
+- `src/data.js`：示範資料（動作、分店、課表）
+- `src/screens/`：首頁、課表、據點、健康
+- `src/views/Workout.jsx`：訓練中、訓練摘要、單次明細
+- `src/sheets/Sheets.jsx`：掃描、動作庫、分店列表
+- `src/components/ui.jsx`：圖示、折線圖等共用元件
 - `src/style.css`：樣式
-- `vite.config.js`：Vite 設定（`base: './'`，方便放在子路徑）
+- `public/`：`manifest.webmanifest`、`sw.js`、App 圖示

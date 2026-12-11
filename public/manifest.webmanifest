@@ -1,0 +1,17 @@
+{
+  "name": "World Gym 訓練紀錄原型",
+  "short_name": "WG 原型",
+  "description": "World Gym App 訓練紀錄體驗改善的可點擊原型（UX 課程專題，非官方產品）",
+  "lang": "zh-Hant",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#c81e1e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
