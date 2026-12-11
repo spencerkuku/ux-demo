@@ -81,11 +81,8 @@ export function Workout() {
         )}
         {A.entries.length
           ? A.entries.map((e, i) => <Entry key={e.ex} entry={e} index={i} current={i === A.cur} />)
-          : <div className="card empty"><b>加入第一個動作</b>掃器材上的 QR Code，或從動作庫挑選。<br />系統會自動帶出你上次的重量和次數。</div>}
-        <div className="grid2">
-          <button className="btn dark" onClick={() => act.openScan('equip')}>掃器材 QR</button>
-          <button className="btn ghost" onClick={() => act.openSheet('picker')}>＋ 動作庫</button>
-        </div>
+          : <div className="card empty"><b>加入第一個動作</b>點「＋ 新增動作」，掃器材上的 QR Code 或從動作清單挑選。<br />系統會自動帶出你上次的重量和次數。</div>}
+        <button className="btn dark block" onClick={() => act.openSheet('picker')}>＋ 新增動作</button>
       </div>
     </div>
   );

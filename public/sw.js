@@ -1,6 +1,6 @@
 /* 讓原型離線也能開：安裝時把頁面和它用到的檔案存起來。
    換版時改 CACHE 的名字，舊快取會在啟用時清掉。 */
-const CACHE = 'wg-demo-v1';
+const CACHE = 'wg-demo-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

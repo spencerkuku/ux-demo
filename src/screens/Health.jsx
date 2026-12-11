@@ -48,12 +48,11 @@ function Progress({ history }) {
 export default function Health() {
   const { S, UI } = useStore();
   const [dial, setDial] = useState(0);
-  const progressRef = useRef(null);
   const histRef = useRef(null);
 
-  // 從訓練摘要按「看進步曲線」過來時，直接捲到曲線
+  // 按右上角「運動紀錄」時，切到訓練分頁並捲到紀錄列表
   useEffect(() => {
-    if (UI.scrollTo === 'progress' && progressRef.current) { progressRef.current.scrollIntoView(); act.scrolled(); }
+    if (UI.scrollTo === 'hist' && histRef.current) { histRef.current.scrollIntoView(); act.scrolled(); }
   });
 
   const { a, b, goal } = hRange();
@@ -69,12 +68,17 @@ export default function Health() {
     return { ago, v, wd: WD[new Date(from).getDay()] };
   });
   const maxV = Math.max(1, ...days.map((d) => d.v));
+  const train = UI.hTab === 'train';
   const hist = sorted();
   const shown = UI.allHist ? hist : hist.slice(0, 4);
 
   return (
     <div className="hl">
-      <div className="hl-top"><h1>健康總覽</h1><button onClick={() => histRef.current.scrollIntoView({ behavior: 'smooth' })}>運動紀錄</button></div>
+      <div className="hl-top"><h1>健康總覽</h1><button onClick={() => act.toTraining('hist')}>運動紀錄</button></div>
+      <div className="hl-tabs" role="tablist" aria-label="健康分頁">
+        {[['overview', '總覽'], ['train', '訓練']].map(([k, t]) => <button key={k} role="tab" aria-selected={train === (k === 'train')} className={train === (k === 'train') ? 'on' : ''} onClick={() => act.hTab(k)}>{t}</button>)}
+      </div>
+      {!train && <>
       <div className="hl-goal"><button onClick={act.na}>變更運動目標 ›</button></div>
       <div className="hl-seg" role="group" aria-label="期間">
         {[['w', '週'], ['m', '月'], ['y', '年']].map(([k, t]) => <button key={k} className={UI.hPer === k ? 'on' : ''} onClick={() => act.hPer(k)}>{t}</button>)}
@@ -100,8 +104,12 @@ export default function Health() {
         <button className="tile hi" onClick={S.active ? act.openWorkout : act.startWorkout}><Icon name="plus" /><span>{S.active ? '繼續訓練' : '記錄訓練'}</span></button>
       </div>
 
-      <div className="dcard" ref={progressRef}>
-        <h3>動作進步曲線<small>每次訓練的最高重量</small></h3>
+      <button className="dbtn" onClick={() => act.hTab('train')}>看動作進步曲線與運動紀錄 ›</button>
+      </>}
+
+      {train && <>
+      <div className="dcard">
+        <h3>動作進步曲線<small>近一個月，每次訓練的最高重量</small></h3>
         <Progress history={S.history} />
       </div>
 
@@ -140,6 +148,7 @@ export default function Health() {
         )) : <p className="dmuted">還沒有訓練紀錄。</p>}
         {hist.length > 4 && <button className="dbtn" onClick={act.allHist}>{UI.allHist ? '收合' : '顯示全部'}</button>}
       </div>
+      </>}
       <button className="dbtn" onClick={act.reset}>重設示範資料</button>
     </div>
   );

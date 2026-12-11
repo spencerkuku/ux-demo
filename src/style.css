@@ -212,6 +212,10 @@ svg { width: 24px; height: 24px; flex: none; }
 .hl-top { display: flex; justify-content: space-between; align-items: center; }
 .hl-top h1 { font-size: 26px; font-weight: 600; }
 .hl-top button { font-size: 18px; min-height: 44px; }
+.hl-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 4px; border-bottom: 1.5px solid rgba(255, 255, 255, .25); }
+.hl-tabs button { min-height: 44px; font-size: 16px; font-weight: 600; color: #d6dbe2; border-bottom: 3px solid transparent; margin-bottom: -1.5px; }
+.hl-tabs button.on { color: #fff; border-bottom-color: var(--lime); }
+.hl > .dcard:first-of-type { margin-top: 16px; }
 .hl-goal { text-align: right; margin: 8px 0 14px; }
 .hl-goal button { font-size: 14px; min-height: 36px; }
 .hl-seg { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(255, 255, 255, .14); border-radius: 99px; padding: 5px; }
@@ -318,3 +322,9 @@ svg { width: 24px; height: 24px; flex: none; }
 .toast { position: absolute; left: 50%; bottom: calc(var(--tab-h) + 18px); transform: translateX(-50%); background: #1c1c1e; color: #fff; padding: 11px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; z-index: 30; max-width: 88%; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); animation: up .2s; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+
+.entered { text-align: center; padding: 8px 0 4px; }
+.entered .big-ok { width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: #fff; font-size: 34px; display: grid; place-items: center; margin: 0 auto 12px; }
+.entered h3 { font-size: 19px; margin-bottom: 4px; }
+.entered p { margin-bottom: 18px; }
+.seg[hidden] { display: none; }

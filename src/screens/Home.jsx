@@ -44,7 +44,7 @@ export default function Home() {
             <small>{g.short}現在人流</small>
             <b className={`c-${cr.c}`}>{cr.t}</b><span>約 {g.crowd}% 滿</span>
           </button>
-          <button className="q wide" onClick={() => (A ? act.openWorkout() : act.tab('health'))}>
+          <button className="q wide" onClick={() => (A ? act.openWorkout() : act.toTraining())}>
             <small>訓練紀錄</small>
             <b>本週 {weekMinutes()} / 150 分鐘</b>
             <span>{last ? `上次 ${md(last.start)}：${last.entries.map((e) => exById[e.ex].name).slice(0, 2).join('、')}` : '還沒有紀錄'}</span>

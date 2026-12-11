@@ -1,4 +1,5 @@
 import { CrowdBar, Icon } from '../components/ui.jsx';
+import { AREAS } from '../data.js';
 import { act, gymList, useStore } from '../store.js';
 import { crowdOf } from '../utils.js';
 
@@ -22,7 +23,7 @@ export default function Gyms() {
       <div className="g-shape s1" /><div className="g-shape s2" /><div className="g-shape s3" />
       <div className="g-ctl">
         <div className="g-bar">
-          <Select value={UI.gymArea} onChange={act.gymArea} label="地區" options={[['全部', '全部地區'], ['台北', '台北'], ['新北', '新北']]} />
+          <Select value={UI.gymArea} onChange={act.gymArea} label="地區" options={[['全部', '全部地區'], ...AREAS.map((a) => [a, a])]} />
           <Select value={g ? g.id : ''} onChange={act.gymSel} label="分店" options={list.length ? list.map((x) => [x.id, x.short]) : [['', '無符合分店']]} />
         </div>
         <button className="g-round" onClick={() => act.openSheet('gyms')} aria-label="列表檢視"><Icon name="menu" /></button>

@@ -11,11 +11,19 @@ export function ScanSheet() {
   const A = S.active;
   return (
     <Sheet title="掃描">
-      <div className="seg">
+      <div className="seg" hidden={UI.scanMode === 'entered'}>
         <button className={UI.scanMode === 'entry' ? 'on' : ''} onClick={() => act.scanMode('entry')}>入場條碼</button>
         <button className={UI.scanMode === 'equip' ? 'on' : ''} onClick={() => act.scanMode('equip')}>掃器材 QR</button>
       </div>
-      {UI.scanMode === 'entry' ? (
+      {UI.scanMode === 'entered' ? (
+        <div className="entered">
+          <div className="big-ok" aria-hidden="true">✓</div>
+          <h3>入場成功・今日訓練已開始</h3>
+          <p className="muted">已開始計時，離場刷卡時會自動結束並計入運動時長。</p>
+          <button className="btn big block" onClick={act.startLogging}>開始記錄</button>
+          <button className="btn ghost block" style={{ marginTop: 8 }} onClick={act.closeSheet}>稍後再記</button>
+        </div>
+      ) : UI.scanMode === 'entry' ? (
         <div style={{ textAlign: 'center' }}>
           <div className="muted">{A ? '離場時將條碼對準櫃檯讀取機' : '入場時將條碼對準櫃檯讀取機'}</div>
           <div className="barcode">{BARS.map((w, i) => <i key={i} style={{ width: w }} />)}</div>
@@ -52,8 +60,10 @@ export function PickerSheet() {
   const list = EX.filter((e) => (part === '全部' || e.part === part) && (!k || e.name.toLowerCase().includes(k) || e.part.includes(k)));
   const inSession = new Set((S.active ? S.active.entries : []).map((e) => e.ex));
   return (
-    <Sheet title="動作庫">
-      <input className="search" type="search" placeholder="搜尋動作，例如：臥推" aria-label="搜尋動作" value={q} onChange={(e) => setQ(e.target.value)} />
+    <Sheet title="新增動作">
+      <button className="btn dark block" style={{ marginBottom: 12 }} onClick={() => act.openScan('equip')}>掃描器材 QR Code</button>
+      <div className="sec-title">或從動作清單選擇</div>
+      <input className="search" type="search" placeholder="搜尋動作，例如：啞鈴飛鳥" aria-label="搜尋動作" value={q} onChange={(e) => setQ(e.target.value)} />
       <Chips items={PARTS} value={part} onPick={setPart} label="部位" style={{ marginBottom: 6 }} />
       {list.length ? list.map((e) => {
         const lt = lastText(e.id);

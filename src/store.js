@@ -3,14 +3,14 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { CLASSES, EX, GYMS, exById, gymById } from './data.js';
 import { DAY, fmtW, hash, iso, today0 } from './utils.js';
 
-const KEY = 'wg-demo-v2';
+const KEY = 'wg-demo-v3';
 const REST_SEC = 90;
 
 function seedHistory() {
   const t0 = today0().getTime();
   const plan = [[30, 'chest'], [27, 'back'], [25, 'legs'], [22, 'chest'], [19, 'back'], [16, 'legs'], [13, 'chest'], [10, 'back'], [7, 'legs'], [5, 'chest'], [2, 'back']];
   const tpl = {
-    chest: [['bench', 55, 2.5], ['incline', 20, 2], ['fly', 40, 5], ['pushdown', 25, 2.5]],
+    chest: [['bench', 52.5, 2.5], ['incline', 20, 2], ['fly', 40, 5], ['pushdown', 25, 2.5]],
     back: [['latpull', 50, 2.5], ['row', 45, 2.5], ['deadlift', 90, 5], ['curl', 12, 1]],
     legs: [['squat', 80, 5], ['legpress', 140, 10], ['legcurl', 35, 2.5]],
   };
@@ -20,16 +20,18 @@ function seedHistory() {
     const start = t0 - ago * DAY + 19 * 3600000 + (i % 3) * 600000;
     const entries = tpl[type].map(([ex, base, inc]) => {
       const w = base + inc * k;
+      // 臥推固定 4 組 8 下，最近一次是 60 kg，對應行動腳本「上次 60kg × 8 下 × 4 組」
+      if (ex === 'bench') return { ex, sets: Array.from({ length: 4 }, () => ({ w, r: 8 })) };
       return { ex, sets: [{ w, r: 8 }, { w, r: 8 }, { w, r: k % 2 ? 7 : 6 }] };
     });
-    return { id: 's' + i, start, end: start + (55 + ((i * 7) % 20)) * 60000, gym: 'nanjing', entries };
+    return { id: 's' + i, start, end: start + (55 + ((i * 7) % 20)) * 60000, gym: 'douliu', entries };
   });
 }
-const fresh = () => ({ v: 2, gym: 'nanjing', history: seedHistory(), active: null, booked: { [`${iso(today0())}|nanjing|6`]: true } });
+const fresh = () => ({ v: 3, gym: 'douliu', history: seedHistory(), active: null, booked: { [`${iso(today0())}|douliu|6`]: true } });
 function load() {
   try {
     const j = JSON.parse(localStorage.getItem(KEY));
-    if (j && j.v === 2) return j;
+    if (j && j.v === 3) return j;
   } catch (e) { /* ignore */ }
   return fresh();
 }
@@ -39,7 +41,7 @@ const UI = {
   tab: 'home', view: null, sheet: null, scanMode: 'entry',
   classType: '有氧', day: 0, week: 0, classGym: null, onlyMine: false,
   gymArea: '全部', gymSel: null, gymKind: '全部', gymPark: '不限', gymSort: 'dist',
-  hPer: 'w', hOff: 0, detailId: null, progEx: 'bench', summary: null, allHist: false,
+  hTab: 'overview', hPer: 'w', hOff: 0, detailId: null, progEx: 'bench', summary: null, allHist: false,
   toast: null, scrollTo: null,
 };
 
@@ -90,6 +92,7 @@ export function lastText(exId) {
   const l = lastEntry(exId);
   if (!l) return null;
   const same = l.sets.every((s) => s.w === l.sets[0].w);
+  if (same && l.sets.every((s) => s.r === l.sets[0].r)) return `${fmtW(l.sets[0].w)} kg × ${l.sets[0].r} 下 × ${l.sets.length} 組`;
   return same
     ? `${fmtW(l.sets[0].w)} kg × ${l.sets.map((s) => s.r).join('、')}`
     : l.sets.map((s) => `${fmtW(s.w)}×${s.r}`).join('、');
@@ -163,7 +166,8 @@ const raw = {
   back() { if (UI.sheet) UI.sheet = null; else if (UI.view) raw.closeView(); else return false; return undefined; },
   openWorkout() { UI.view = 'workout'; },
   startWorkout() { begin(false); UI.view = 'workout'; },
-  checkin() { begin(true); UI.sheet = null; UI.view = 'workout'; toast('入場成功，已自動開始訓練計時'); },
+  checkin() { begin(true); UI.scanMode = 'entered'; },
+  startLogging() { UI.sheet = null; UI.view = 'workout'; },
   finish() {
     const A = S.active;
     if (!A) return false;
@@ -209,7 +213,9 @@ const raw = {
   undoSet() { const e = S.active.entries[S.active.cur]; const s = e.sets.pop(); if (s) e.draft = { w: s.w, r: s.r }; S.active.restUntil = 0; },
   skipRest() { S.active.restUntil = 0; },
   restOver() { if (S.active) S.active.restUntil = 0; toast('休息結束，開始下一組'); },
-  seeProgress(id) { UI.progEx = id; UI.view = null; UI.tab = 'health'; UI.scrollTo = 'progress'; },
+  seeProgress(id) { UI.progEx = id; UI.view = null; UI.tab = 'health'; UI.hTab = 'train'; },
+  toTraining(scrollTo) { UI.tab = 'health'; UI.view = null; UI.hTab = 'train'; UI.scrollTo = scrollTo || null; },
+  hTab(t) { UI.hTab = t; },
   scrolled() { UI.scrollTo = null; return false; },
   progEx(id) { UI.progEx = id; },
   detail(id) { UI.detailId = id; UI.view = 'detail'; },

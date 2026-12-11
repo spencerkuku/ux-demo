@@ -3,6 +3,7 @@
 export const EX = [
   { id: 'bench', name: '槓鈴臥推', part: '胸', equip: '臥推架 A3', step: 2.5 },
   { id: 'incline', name: '上斜啞鈴臥推', part: '胸', step: 2 },
+  { id: 'dbfly', name: '啞鈴飛鳥', part: '胸', step: 2 },
   { id: 'fly', name: '蝴蝶機夾胸', part: '胸', equip: '蝴蝶機 C2', step: 5 },
   { id: 'latpull', name: '滑輪下拉', part: '背', equip: '滑輪下拉機 B1', step: 2.5 },
   { id: 'row', name: '坐姿划船', part: '背', equip: '坐姿划船機 B4', step: 2.5 },
@@ -20,12 +21,13 @@ export const exById = Object.fromEntries(EX.map((e) => [e.id, e]));
 export const PARTS = ['全部', '胸', '背', '腿', '肩', '手臂', '核心'];
 
 export const GYMS = [
-  { id: 't101', name: '台北101店', short: '101店', area: '台北', kind: 'Elite', dist: 2.4, crowd: 81, hours: '平假日 06:00-24:00', addr: '110 台北市信義區市府路 45 號 6F', car: '', moto: '' },
-  { id: 'nanjing', name: '台北南京店', short: '南京店', area: '台北', kind: '一般', dist: 0.6, crowd: 62, hours: '平假日 06:00-24:00', addr: '台北市松山區（示範資料）', car: '特約停車場，會員每次免費 2 小時', moto: '大樓機車格' },
-  { id: 'zhongshan', name: '台北中山店', short: '中山店', area: '台北', kind: '一般', dist: 1.8, crowd: 34, hours: '24 小時營業', addr: '台北市中山區（示範資料）', car: '', moto: '門口機車格' },
-  { id: 'neihu', name: '台北內湖店', short: '內湖店', area: '台北', kind: 'Elite', dist: 4.1, crowd: 45, hours: '平假日 06:00-24:00', addr: '台北市內湖區（示範資料）', car: '附設平面停車場，會員免費', moto: '附設機車格' },
-  { id: 'banqiao', name: '新北板橋店', short: '板橋店', area: '新北', kind: '一般', dist: 7.3, crowd: 28, hours: '24 小時營業', addr: '新北市板橋區（示範資料）', car: '特約停車場，會員每次免費 3 小時', moto: '附設機車格' },
+  { id: 'douliu', name: '雲林斗六店', short: '斗六店', area: '雲林', kind: '一般', dist: 0.6, crowd: 62, hours: '平假日 06:00-24:00', addr: '雲林縣斗六市（示範資料）', car: '特約停車場，會員每次免費 2 小時', moto: '門口機車格' },
+  { id: 'chiayi', name: '嘉義店', short: '嘉義店', area: '嘉義', kind: '一般', dist: 31, crowd: 34, hours: '24 小時營業', addr: '嘉義市（示範資料）', car: '', moto: '門口機車格' },
+  { id: 'yuanlin', name: '彰化員林店', short: '員林店', area: '彰化', kind: 'Elite', dist: 36, crowd: 45, hours: '平假日 06:00-24:00', addr: '彰化縣員林市（示範資料）', car: '附設平面停車場，會員免費', moto: '附設機車格' },
+  { id: 'taichung', name: '台中店', short: '台中店', area: '台中', kind: '一般', dist: 62, crowd: 28, hours: '24 小時營業', addr: '台中市（示範資料）', car: '特約停車場，會員每次免費 3 小時', moto: '附設機車格' },
+  { id: 't101', name: '台北101店', short: '101店', area: '台北', kind: 'Elite', dist: 215, crowd: 81, hours: '平假日 06:00-24:00', addr: '110 台北市信義區市府路 45 號 6F', car: '', moto: '' },
 ];
+export const AREAS = [...new Set(GYMS.map((g) => g.area))];
 export const gymById = Object.fromEntries(GYMS.map((g) => [g.id, g]));
 
 export const CLASSES = [
