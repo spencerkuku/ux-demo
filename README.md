@@ -27,11 +27,7 @@ npm run dev
 - iPhone（Safari）：分享 → 加入主畫面
 - Android（Chrome）：選單 → 安裝應用程式／加到主畫面
 
-需要透過 HTTPS 網址（例如 GitHub Pages）或 `localhost` 開啟才能安裝。離線功能只在 `npm run build` 的版本啟用，`npm run dev` 時不快取。改版後若要讓已安裝的裝置清掉舊快取，把 `public/sw.js` 裡的 `CACHE` 名稱換一個。
-
-### 部署到 GitHub Pages
-
-`.github/workflows/deploy.yml` 會在每次推到 `main` 時 build 並部署。第一次需要 repo 擁有者到 Settings → Pages，把 Source 設成「GitHub Actions」；設定前這個 workflow 的 deploy 步驟會失敗。
+需要透過 HTTPS 網址或 `localhost` 開啟才能安裝。離線功能只在 `npm run build` 的版本啟用，`npm run dev` 時不快取。改版後若要讓已安裝的裝置清掉舊快取，把 `public/sw.js` 裡的 `CACHE` 名稱換一個。
 
 ## 使用者測試可以走的任務
 
