@@ -15,7 +15,7 @@ import './style.css';
   const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`; };
   const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const md = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
-  const fmtW = (w) => (Number.isInteger(w) ? String(w) : w.toFixed(1));
+  const fmtW = (w) => String(Math.round(w * 100) / 100);
   const clock = (ms) => {
     const s = Math.max(0, Math.floor(ms / 1000));
     const h = Math.floor(s / 3600);
@@ -105,7 +105,17 @@ import './style.css';
   function load() {
     try {
       const j = JSON.parse(localStorage.getItem(KEY));
-      if (j && j.v === 2) return j;
+      if (j && j.v === 2) {
+        // 舊版進行中的訓練（sets + draft）轉成逐列格式
+        if (j.active) {
+          j.active.entries.forEach((e) => {
+            if (!e.draft) return;
+            e.sets = [...e.sets.map((x) => ({ w: x.w, r: x.r, done: true })), { ...e.draft, done: false }];
+            delete e.draft;
+          });
+        }
+        return j;
+      }
     } catch (e) { /* ignore */ }
     return fresh();
   }
@@ -430,25 +440,40 @@ import './style.css';
   }
 
   // ---------- 訓練中 / 摘要 / 明細 ----------
+  // 進行中的動作：sets 是逐列的 { w, r, done }，打勾才算完成
+  function prFlags(e) {
+    const prev = best(e.ex);
+    let mx = prev;
+    return e.sets.map((s) => {
+      if (!s.done) return false;
+      const p = prev > 0 && s.w > mx;
+      if (s.w > mx) mx = s.w;
+      return p;
+    });
+  }
   function entryCard(e, i) {
-    const A = S.active;
     const x = exById[e.ex];
-    const lt = lastText(e.ex);
     const l = lastEntry(e.ex);
-    const rows = e.sets.map((s, n) => `<div class="setrow"><span class="n">第 ${n + 1} 組</span><span class="v">${fmtW(s.w)} kg × ${s.r} 下 ${s.pr ? '<span class="tag gold">新紀錄</span>' : ''}</span>${n === e.sets.length - 1 && i === A.cur ? `<button class="undo" data-a="undoSet">取消</button>` : ''}<span class="ok" aria-label="已完成">✓</span></div>`).join('');
-    if (i !== A.cur) {
-      return `<div class="card entry collapsed"><button class="head" data-a="focus" data-i="${i}"><div><b>${x.name}</b><div class="muted">${e.sets.length ? `已完成 ${e.sets.length} 組 · 最高 ${fmtW(Math.max(...e.sets.map((s) => s.w)))} kg` : '尚未記錄'}</div></div><span class="tag">展開</span></button></div>`;
-    }
+    const pr = prFlags(e);
+    const last = e.sets[e.sets.length - 1];
+    const rows = e.sets.map((s, n) => {
+      const p = l && l.sets[n];
+      const at = `data-i="${i}" data-n="${n}"`;
+      return `<div class="srow ${s.done ? 'done' : ''}">
+        <span class="sn ${pr[n] ? 'pr' : ''}" data-sn="${i}-${n}">${n + 1}</span>
+        ${p ? `<button class="sprev" data-a="usePrev" ${at} aria-label="帶入上次的 ${fmtW(p.w)} 公斤 ${p.r} 下">${fmtW(p.w)} kg × ${p.r}</button>` : '<span class="sprev">—</span>'}
+        <input class="num" type="text" inputmode="decimal" autocomplete="off" data-set="w" ${at} value="${fmtW(s.w)}" aria-label="第 ${n + 1} 組重量（公斤）">
+        <input class="num" type="text" inputmode="numeric" autocomplete="off" data-set="r" ${at} value="${s.r}" aria-label="第 ${n + 1} 組次數">
+        <button class="chk" data-a="toggleSet" ${at} aria-pressed="${!!s.done}" aria-label="第 ${n + 1} 組${s.done ? '已完成，點一下取消' : '完成'}">✓</button>
+      </div>`;
+    }).join('');
     return `
-    <div class="card entry">
-      <div class="row"><h3>${x.name} <span class="tag">${x.part}</span></h3>${e.sets.length ? '' : `<button class="tiny" style="min-height:36px;text-decoration:underline" data-a="removeEntry" data-i="${i}">移除</button>`}</div>
-      <div class="last">${lt ? `上次 ${md(l.date)}：<b>${lt}</b>` : '第一次記錄這個動作，先從輕的重量開始。'}</div>
+    <div class="card entry" data-entry="${i}">
+      <div class="row"><h3>${x.name} <span class="tag">${x.part}</span></h3>${e.sets.some((s) => s.done) ? '' : `<button class="tiny lnk" data-a="removeEntry" data-i="${i}">移除動作</button>`}</div>
+      <div class="last">${l ? `上次 ${md(l.date)} 的紀錄已帶入，照做的話每組點 ✓ 就好。` : '第一次記錄這個動作，先從輕的重量開始。'}</div>
+      <div class="srow shead" aria-hidden="true"><span>組</span><span>上次</span><span>公斤</span><span>次數</span><span>✓</span></div>
       ${rows}
-      <div class="steppers">
-        <div class="stepper"><small>重量（公斤）</small><div class="ctl"><button data-a="adj" data-f="w" data-d="-${x.step}" aria-label="減少重量">−</button><b>${fmtW(e.draft.w)}</b><button data-a="adj" data-f="w" data-d="${x.step}" aria-label="增加重量">＋</button></div></div>
-        <div class="stepper"><small>次數</small><div class="ctl"><button data-a="adj" data-f="r" data-d="-1" aria-label="減少次數">−</button><b>${e.draft.r}</b><button data-a="adj" data-f="r" data-d="1" aria-label="增加次數">＋</button></div></div>
-      </div>
-      <button class="btn big block" data-a="doneSet">✓ 完成第 ${e.sets.length + 1} 組</button>
+      <div class="setbtns"><button class="addset" data-a="addSet" data-i="${i}">＋ 新增一組</button>${e.sets.length > 1 && !last.done ? `<button class="addset del" data-a="removeSet" data-i="${i}" aria-label="移除最後一組">－</button>` : ''}</div>
     </div>`;
   }
 
@@ -462,7 +487,8 @@ import './style.css';
       <div class="vbody">
         ${resting ? `<div class="rest"><div><small>組間休息</small><br><b data-rest></b></div><button data-a="skipRest">略過休息</button></div>` : ''}
         ${A.entries.length ? A.entries.map(entryCard).join('') : '<div class="card empty"><b>加入第一個動作</b>掃器材上的 QR Code，或從動作庫挑選。<br>系統會自動帶出你上次的重量和次數。</div>'}
-        <div class="grid2"><button class="btn dark" data-a="openScan" data-mode="equip">掃器材 QR</button><button class="btn ghost" data-a="openPicker">＋ 動作庫</button></div>
+        <div class="grid2"><button class="btn dark" data-a="openScan" data-mode="equip">掃器材 QR</button><button class="btn soft" data-a="openPicker">＋ 新增動作</button></div>
+        <button class="btn block cancel" data-a="cancelWorkout">取消訓練</button>
       </div>
     </div>`;
   }
@@ -586,7 +612,7 @@ import './style.css';
     const resting = A.restUntil && A.restUntil > Date.now();
     const el = $('[data-rest]', app);
     if (el && resting) el.textContent = clock(A.restUntil - Date.now());
-    if (restShown && !resting && el) { restShown = false; render(); toast('休息結束，開始下一組'); }
+    if (restShown && !resting && el) { restShown = false; el.closest('.rest').remove(); toast('休息結束，開始下一組'); }
     else restShown = !!resting;
   }
   setInterval(tick, 1000);
@@ -607,7 +633,7 @@ import './style.css';
 
   // ---------- actions ----------
   function begin(auto) {
-    if (!S.active) S.active = { start: Date.now(), gym: S.gym, auto, entries: [], cur: 0, restUntil: 0 };
+    if (!S.active) S.active = { start: Date.now(), gym: S.gym, auto, entries: [], restUntil: 0 };
   }
   function addExercise(id) {
     begin(false);
@@ -615,17 +641,28 @@ import './style.css';
     let i = A.entries.findIndex((e) => e.ex === id);
     if (i < 0) {
       const l = lastEntry(id);
-      A.entries.push({ ex: id, sets: [], draft: l ? { w: l.sets[0].w, r: l.sets[0].r } : { w: 20, r: 10 } });
+      A.entries.push({ ex: id, sets: l ? l.sets.map((s) => ({ w: s.w, r: s.r, done: false })) : [{ w: 20, r: 10, done: false }] });
       i = A.entries.length - 1;
     }
-    A.cur = i;
+    setTimeout(() => { const el = $(`[data-entry="${i}"]`, app); if (el) el.scrollIntoView({ block: 'start' }); }, 0);
+  }
+  const setRow = (d) => S.active && S.active.entries[+d.i] && S.active.entries[+d.i].sets[+d.n];
+  function refreshPr() {
+    if (!S.active) return;
+    S.active.entries.forEach((e, i) => prFlags(e).forEach((p, n) => {
+      const el = $(`[data-sn="${i}-${n}"]`, app);
+      if (el) el.classList.toggle('pr', p);
+    }));
   }
   function finish() {
     const A = S.active;
     if (!A) return;
-    const entries = A.entries.filter((e) => e.sets.length).map((e) => ({ ex: e.ex, sets: e.sets }));
+    const entries = A.entries.map((e) => {
+      const pr = prFlags(e);
+      return { ex: e.ex, sets: e.sets.flatMap((s, n) => (s.done ? [pr[n] ? { w: s.w, r: s.r, pr: true } : { w: s.w, r: s.r }] : [])) };
+    }).filter((e) => e.sets.length);
     if (!entries.length) {
-      if (!confirm('這次訓練還沒有記錄任何一組，要直接結束嗎？')) return;
+      if (!confirm('這次訓練還沒有完成任何一組，要直接結束嗎？')) return;
       S.active = null; UI.view = null; UI.sheet = null;
       save(); render(); toast('已結束，未儲存紀錄');
       return;
@@ -652,28 +689,37 @@ import './style.css';
     openPicker: () => { UI.q = ''; UI.part = '全部'; UI.sheet = 'picker'; },
     part: (d) => { UI.part = d.p; $('#pickList').innerHTML = pickList(); app.querySelectorAll('[data-a="part"]').forEach((b) => b.classList.toggle('on', b.dataset.p === d.p)); return false; },
     addEx: (d) => { addExercise(d.id); UI.sheet = null; UI.view = 'workout'; },
-    focus: (d) => { S.active.cur = +d.i; },
-    removeEntry: (d) => { const A = S.active; A.entries.splice(+d.i, 1); A.cur = Math.max(0, A.entries.length - 1); },
-    adj: (d) => {
-      const e = S.active.entries[S.active.cur];
-      if (d.f === 'w') e.draft.w = Math.max(0, Math.round((e.draft.w + +d.d) * 10) / 10);
-      else e.draft.r = Math.max(1, e.draft.r + +d.d);
+    removeEntry: (d) => { S.active.entries.splice(+d.i, 1); },
+    cancelWorkout: () => {
+      if (!confirm('要取消這次訓練嗎？已輸入的內容不會儲存。')) return false;
+      S.active = null; UI.view = null;
+      later('已取消訓練，未儲存紀錄');
     },
-    doneSet: () => {
+    toggleSet: (d) => {
       const A = S.active;
-      const e = A.entries[A.cur];
-      const { w, r } = e.draft;
-      const prev = best(e.ex);
-      const pr = prev > 0 && w > prev && w > Math.max(0, ...e.sets.map((s) => s.w));
-      e.sets.push(pr ? { w, r, pr: true } : { w, r });
-      const l = lastEntry(e.ex);
-      const nxt = l && l.sets[e.sets.length];
-      e.draft = { w, r: nxt ? nxt.r : r };
+      const row = setRow(d);
+      if (!row) return false;
+      row.done = !row.done;
+      if (!row.done) { A.restUntil = 0; restShown = false; return; }
+      const e = A.entries[+d.i];
       A.restUntil = Date.now() + REST_SEC * 1000;
       restShown = true;
-      later(pr ? `新紀錄！${exById[e.ex].name} ${fmtW(w)} kg` : `第 ${e.sets.length} 組已記錄`);
+      later(prFlags(e)[+d.n] ? `新紀錄！${exById[e.ex].name} ${fmtW(row.w)} kg` : `第 ${+d.n + 1} 組已記錄`);
     },
-    undoSet: () => { const e = S.active.entries[S.active.cur]; const s = e.sets.pop(); if (s) e.draft = { w: s.w, r: s.r }; S.active.restUntil = 0; },
+    usePrev: (d) => {
+      const row = setRow(d);
+      const l = lastEntry(S.active.entries[+d.i].ex);
+      const p = l && l.sets[+d.n];
+      if (row && p) { row.w = p.w; row.r = p.r; }
+    },
+    addSet: (d) => {
+      const e = S.active.entries[+d.i];
+      const up = e.sets[e.sets.length - 1];
+      const l = lastEntry(e.ex);
+      const p = l && l.sets[e.sets.length];
+      e.sets.push({ w: up ? up.w : p ? p.w : 20, r: p ? p.r : up ? up.r : 10, done: false });
+    },
+    removeSet: (d) => { const e = S.active.entries[+d.i]; if (e.sets.length > 1 && !e.sets[e.sets.length - 1].done) e.sets.pop(); },
     skipRest: () => { S.active.restUntil = 0; restShown = false; },
     seeProgress: (d) => { UI.progEx = d.id; UI.view = null; UI.tab = 'health'; setTimeout(() => { const el = $('.dcard', app); if (el) el.scrollIntoView(); }, 0); },
     progEx: (d) => { UI.progEx = d.id; },
@@ -721,9 +767,26 @@ import './style.css';
   app.addEventListener('change', (ev) => {
     const fn = SEL[ev.target.dataset.sel];
     if (fn) { fn(ev.target.value); render(); }
+    // 離開輸入框時把顯示值對齊實際存下的數字（不重繪，免得搶走下一格的焦點）
+    if (ev.target.matches('[data-set]')) { const row = setRow(ev.target.dataset); if (row) ev.target.value = fmtW(row[ev.target.dataset.set]); }
+  });
+  app.addEventListener('focusin', (ev) => {
+    // 點進格子就全選，直接打新數字；延後一拍，免得被同一次點擊的 mouseup 取消選取
+    const t = ev.target;
+    if (t.matches('[data-set]')) setTimeout(() => { if (document.activeElement === t) t.setSelectionRange(0, t.value.length); }, 0);
   });
   app.addEventListener('input', (ev) => {
-    if (ev.target.matches('[data-q]')) { UI.q = ev.target.value; $('#pickList').innerHTML = pickList(); }
+    const t = ev.target;
+    if (t.matches('[data-q]')) { UI.q = t.value; $('#pickList').innerHTML = pickList(); }
+    if (t.matches('[data-set]')) {
+      // 直接寫進狀態並存檔，不重繪整頁，輸入中才不會失焦
+      const row = setRow(t.dataset);
+      const v = parseFloat(t.value.replace(',', '.'));
+      if (!row || !Number.isFinite(v) || v < 0) return;
+      if (t.dataset.set === 'w') row.w = Math.min(999, Math.round(v * 100) / 100);
+      else row.r = Math.min(999, Math.max(1, Math.round(v)));
+      save(); refreshPr();
+    }
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
