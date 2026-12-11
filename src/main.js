@@ -1,7 +1,8 @@
 /* World Gym App 訓練紀錄原型 — UX 專題 Demo（無後端，資料存在 localStorage）
    四個主頁的版面依現有 App 的畫面重繪，只在現況分析列出的問題處做改動。 */
+import './style.css';
+
 (() => {
-  'use strict';
 
   // ---------- helpers ----------
   const KEY = 'wg-demo-v2';

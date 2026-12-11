@@ -6,12 +6,23 @@
 
 ## 怎麼開
 
-不需要安裝或建置，三個檔案就是全部：
+專案用 [Vite](https://vite.dev/) 建置（原生 JavaScript，沒有框架），需要 Node.js 20.19 以上。
 
-- 直接用瀏覽器開啟 `index.html`，或
-- 在資料夾內執行 `python -m http.server 5173`，再開 <http://localhost:5173>
+```
+npm install
+npm run dev
+```
+
+接著開終端機顯示的網址（預設 <http://localhost:5173>）。其他指令：
+
+- `npm run build`：輸出靜態檔到 `dist/`，可以放到任何靜態主機
+- `npm run preview`：在本機預覽 build 出來的結果
 
 手機上是全螢幕，電腦上會顯示成手機外框。操作紀錄存在瀏覽器的 localStorage，「健康」頁最下方可以「重設示範資料」。
+
+### 部署到 GitHub Pages
+
+`.github/workflows/deploy.yml` 會在每次推到 `main` 時 build 並部署。第一次需要 repo 擁有者到 Settings → Pages，把 Source 設成「GitHub Actions」；設定前這個 workflow 的 deploy 步驟會失敗。
 
 ## 使用者測試可以走的任務
 
@@ -40,5 +51,6 @@
 ## 檔案
 
 - `index.html`：頁面外殼
-- `styles.css`：樣式
-- `app.js`：示範資料、狀態與所有畫面
+- `src/main.js`：示範資料、狀態與所有畫面
+- `src/style.css`：樣式
+- `vite.config.js`：Vite 設定（`base: './'`，方便放在子路徑）
