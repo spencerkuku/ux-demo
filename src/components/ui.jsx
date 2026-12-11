@@ -60,7 +60,7 @@ export function Sheet({ title, children }) {
 /** 深色底用的折線圖。pts: [{ x: 標籤, y: 數值 }] */
 export function LineChart({ pts, unit }) {
   const W = 340, H = 150, L = 34, R = 12, T = 14, B = 26;
-  const ink = '#b4f03c', grid = '#45474b', txt = '#b9bfcb';
+  const ink = '#e60012', grid = '#e6e6ea', txt = '#5d5d66';
   const ys = pts.map((p) => p.y);
   let lo = Math.min(...ys), hi = Math.max(...ys);
   if (hi === lo) { hi += 1; lo -= 1; }
@@ -81,7 +81,7 @@ export function LineChart({ pts, unit }) {
         );
       })}
       <path d={path} fill="none" stroke={ink} strokeWidth="2.5" strokeLinejoin="round" />
-      {pts.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.y)} r={i === last ? 5 : 3.5} fill={i === last ? ink : '#2f3033'} stroke={ink} strokeWidth="2" />)}
+      {pts.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.y)} r={i === last ? 5 : 3.5} fill={i === last ? ink : '#ffffff'} stroke={ink} strokeWidth="2" />)}
       {pts.map((p, i) => (pts.length <= 6 || i === 0 || i === last) && (
         <text key={i} x={x(i)} y={H - 8} textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'} fontSize="10" fill={txt}>{p.x}</text>
       ))}
